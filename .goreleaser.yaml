@@ -74,7 +74,10 @@ dockers_v2:
   - ids: [tailcat]
     dockerfile: Dockerfile.goreleaser
     images:
-      - ghcr.io/tailscale/tailcat
+      # Set by the release workflow from GITHUB_REPOSITORY so a fork
+      # pushes its own image rather than Tailscale's. The fallback keeps
+      # local snapshot builds working when IMAGE_NAME is unset.
+      - '{{ if .Env.IMAGE_NAME }}{{ .Env.IMAGE_NAME }}{{ else }}ghcr.io/tailscale/tailcat{{ end }}'
     tags:
       - v{{ .Version }}
       - latest
@@ -83,7 +86,7 @@ dockers_v2:
       - linux/arm64
     labels:
       org.opencontainers.image.title: tailcat
-      org.opencontainers.image.source: https://github.com/tailscale/tailcat
+      org.opencontainers.image.source: "{{ .GitURL }}"
       org.opencontainers.image.version: v{{ .Version }}
       org.opencontainers.image.revision: "{{ .FullCommit }}"
       org.opencontainers.image.licenses: BSD-3-Clause

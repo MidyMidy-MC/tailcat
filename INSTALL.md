@@ -73,6 +73,10 @@ $ docker pull ghcr.io/tailscale/tailcat:latest  # or :vx.y.z
 $ docker run --rm -i ghcr.io/tailscale/tailcat:latest
 ```
 
+A fork publishes its own image to `ghcr.io/<owner>/<repo>`: the
+`Docker` workflow builds it on `main` and on manual runs, and the
+`Release` workflow pushes tagged images.
+
 Don't add `-t`: a pty is a single byte stream, so it merges the
 status output that tailcat writes to stderr (including the listening
 address) into stdout with the tunnel data, and no redirection can

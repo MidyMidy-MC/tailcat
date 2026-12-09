@@ -42,11 +42,17 @@ Each release contains:
 * Windows binaries (zip) for amd64 and arm64
 * `checksums.txt` with SHA-256 checksums of the above
 
-Each release also pushes container images (amd64 and arm64) to
-[ghcr.io/tailscale/tailcat](https://github.com/tailscale/tailcat/pkgs/container/tailcat), tagged
-both `vX.Y.Z` and `latest`. The image is the static binary in a
+Each release also pushes container images (amd64 and arm64) to the
+repository's GHCR namespace, `ghcr.io/<owner>/<repo>` (lowercased),
+tagged both `vX.Y.Z` and `latest`. A fork therefore publishes to its
+own package instead of Tailscale's. The image is the static binary in a
 [distroless](https://github.com/GoogleContainerTools/distroless) base
-image; see `Dockerfile.goreleaser`.
+image; see `Dockerfile.goreleaser`. When running GoReleaser locally
+against a fork, set `IMAGE_NAME=ghcr.io/<owner>/<repo>` yourself.
+
+The separate `Docker` workflow (`.github/workflows/docker.yml`) builds
+and pushes a `main` image on every push and on manual runs, using the
+source-build `Dockerfile`. It does not create a release.
 
 The binary version is embedded at build time via `-ldflags -X
 main.version=...`; `tailcat version` prints it. Builds made with

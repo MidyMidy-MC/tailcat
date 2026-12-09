@@ -1,0 +1,9 @@
+.git
+.github
+.direnv
+dist
+build
+result
+swift
+web
+webdemo

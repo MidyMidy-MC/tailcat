@@ -26,6 +26,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # GoReleaser reads this through {{ .Env.IMAGE_NAME }} in
+      # .goreleaser.yaml, so tags in a fork publish to the fork's GHCR
+      # namespace instead of ghcr.io/tailscale/tailcat.
+      - name: Set image name
+        run: echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       - uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7.2.3
         with:
           version: "~> v2"
