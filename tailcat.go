@@ -395,6 +395,8 @@ type locoBackend struct {
 	nm           *netmap.NetworkMap
 	eps          []netip.AddrPort // our current local UDP endpoints, sorted
 	closeOnce    sync.Once
+
+	listenPort uint16
 }
 
 func (b *locoBackend) derpRegionID() tailcfg.DERPRegionID {
@@ -600,6 +602,14 @@ type Server struct {
 	// A zero value uses [DefaultUDPIdleTimeout]. Successful reads and writes
 	// reset the timeout. It must be set before calling Start.
 	UDPIdleTimeout time.Duration
+
+	// TunnelPort, if non-zero, is the local UDP port that the tunnel's
+	// magicsock socket listens on. Fixing it lets a NAT port-forward
+	// make this node reachable directly instead of only via DERP.
+	// If zero, the OS picks a random port.
+	//
+	// It must be set before Start.
+	TunnelPort uint16
 }
 
 // ConnPacketConn is a connected datagram socket. Read and Write preserve UDP
@@ -687,6 +697,7 @@ func (s *Server) startLocked(ctx context.Context) error {
 	}
 
 	lb := newLocoBackend(priv, psk)
+	lb.listenPort = s.TunnelPort
 	lb.hybrid = s.Hybrid
 	lb.logf = logf
 	lb.dm = &tailcfg.DERPMap{}
@@ -2005,7 +2016,7 @@ func newNetMon(bus *eventbus.Bus, logf logger.Logf) *netmon.Monitor {
 func createEngine(logf logger.Logf, lb *locoBackend) (err error) {
 	sys := &lb.sys
 	conf := wgengine.Config{
-		ListenPort:    0,
+		ListenPort:    lb.listenPort,
 		NetMon:        sys.NetMon.Get(),
 		Dialer:        sys.Dialer.Get(),
 		SetSubsystem:  sys.Set,

@@ -124,6 +124,25 @@ $ tailcat serve 5555:10.2.200.213:5555
 
 Then on the client, `tailcat forward tcXXXXXXXXX 5555` followed by `adb connect 127.0.0.1:5555`. Write IPv6 targets in brackets: `5555:[fd7a::1]:5555`.
 
+### Improve NAT traversal with a fixed UDP port
+
+The tunnel picks a random local UDP port at startup. Pass
+`--tunnel-port` to `serve` to fix it, then forward that UDP port
+through your router or firewall to the server. Peers still bootstrap
+through DERP, but a stable, reachable endpoint lets them upgrade to a
+direct UDP path more reliably.
+
+```sh
+$ tailcat serve --tunnel-port=41641 8080
+# 🐈 Server listening with new address: tcXXXXXXXXX
+```
+
+This only affects the direct UDP path; DERP relay traffic uses its own
+outbound connections. Ports below 1024 usually need root, and each
+server on the same host needs a different port. If the port is
+unavailable, the tunnel may fall back to another one, so make sure it
+is free.
+
 ### Expose a local Unix-domain socket
 
 A serve argument starting with `/` (or `unix:`, which also allows a

@@ -2011,3 +2011,24 @@ func TestPeerKey(t *testing.T) {
 		}
 	}
 }
+
+func TestServerTunnelPort(t *testing.T) {
+	t.Parallel()
+	dm := integration.RunDERPAndSTUN(t, mkLogger(t, "derpstun"), "127.0.0.1")
+
+	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := uint16(pc.LocalAddr().(*net.UDPAddr).Port)
+	pc.Close()
+
+	s := &Server{Logf: mkLogger(t, "server"), Region: dm.Regions[1], TunnelPort: port}
+	t.Cleanup(func() { s.Close() })
+	if err := s.Start(); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.lb.sys.MagicSock.Get().LocalPort(); got != port {
+		t.Fatalf("magicsock LocalPort = %d; want %d", got, port)
+	}
+}

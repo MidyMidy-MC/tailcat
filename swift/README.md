@@ -121,7 +121,9 @@ Identity JSON uses the C API's `private_key`, `public_key`, and `preshared_key`
 fields. It is distinct from the CLI's key-file format. Restore the complete bundle
 to preserve a server's identity and capability. Relay selection belongs to
 `ServerConfiguration`, using `.automatic`, `.region(id)`, or `.custom(data)` with
-a DERPRegion JSON object. The server's address is available after `start()`.
+a DERPRegion JSON object. Set `tunnelPort` to fix the tunnel's local UDP port
+for NAT port forwarding; leave it nil to let the OS choose one. The server's
+address is available after `start()`.
 
 The allowlist restricts subsequent registration and does not disconnect existing
 flows. Configure it before startup when access should be restricted immediately.

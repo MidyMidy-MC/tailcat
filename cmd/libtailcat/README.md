@@ -108,8 +108,10 @@ as readable. It is not an OS file descriptor or a readiness subscription API.
 
 `tc_client_new` accepts JSON with `address` (required), `key`, and `derp_map_url`.
 `tc_server_new` accepts `key`, `preshared_key`, `region`, `region_id`,
-`derp_map_url`, `allowed_clients`, and `udp_idle_timeout` (seconds). Unknown
-fields and invalid keys are errors. Logging is discarded by default.
+`derp_map_url`, `allowed_clients`, `udp_idle_timeout` (seconds), and
+`tunnel_port` (the tunnel's local UDP port; zero or omitted lets the OS
+choose one). Unknown fields and invalid keys are errors. Logging is
+discarded by default.
 
 Keys use Tailcat/Tailscale text encodings. `tc_key_generate` returns JSON with
 `private_key`, `public_key`, and `preshared_key`. Persist both private and pre-shared

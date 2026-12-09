@@ -43,7 +43,7 @@
         };
 
         devShells.default = pkgs.mkShell {
-          packages = [ go ];
+          packages = [ go pkgs.gopls ];
         };
       });
 }

@@ -17,14 +17,19 @@ public struct ServerConfiguration: Sendable {
     public var identity: Identity?
     public var relay: RelaySelection
     public var derpMapURL: URL?
+    /// Fixes the tunnel's local UDP port, so it can be port-forwarded for
+    /// direct peer-to-peer connections. Nil lets the OS choose a port.
+    public var tunnelPort: UInt16?
     /// An empty list allows any client possessing the secret server address.
     public var allowedClients: [NodePublicKey]
 
     public init(identity: Identity? = nil, relay: RelaySelection = .automatic,
-                derpMapURL: URL? = nil, allowedClients: [NodePublicKey] = []) {
+                derpMapURL: URL? = nil, tunnelPort: UInt16? = nil,
+                allowedClients: [NodePublicKey] = []) {
         self.identity = identity
         self.relay = relay
         self.derpMapURL = derpMapURL
+        self.tunnelPort = tunnelPort
         self.allowedClients = allowedClients
     }
 
@@ -35,6 +40,7 @@ public struct ServerConfiguration: Sendable {
             "allowed_clients": allowedClients.map(\.rawValue),
         ]
         if let derpMapURL { config["derp_map_url"] = derpMapURL.absoluteString }
+        if let tunnelPort { config["tunnel_port"] = Int(tunnelPort) }
         switch relay {
         case .automatic: break
         case .region(let id):

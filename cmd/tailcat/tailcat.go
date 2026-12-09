@@ -67,6 +67,7 @@ var (
 	flagJSON              *bool
 	flagDERPMapURL        *string
 	flagQR                *bool
+	flagTunnelPort        *int
 )
 
 var serveFS *ff.FlagSet
@@ -113,6 +114,7 @@ func newRootCommand() *ff.Command {
 	flagPSK = serveFS.BoolLongDefault("psk", true, "include a WireGuard pre-shared key in the tailcat address (recommended). Set false only for shorter addresses and compatibility with tailcat clients v0.5.0 and earlier; this weakens security.")
 	flagHybrid = serveFS.BoolLong("hybrid", "EXPERIMENTAL: use the hybrid post-quantum (ML-KEM-768) WireGuard handshake, which doesn't depend on the tailcat address staying secret for its post-quantum protection. The address is shorter, with a 128-bit pre-shared key, but only works with clients that support the hybrid handshake; older clients reject it.")
 	flagLog = serveFS.BoolLong("log", "log an access record to stderr for each client that connects or is refused and each TCP connection or UDP flow it opens: the client's public key, the port or service reached, and whether it arrived directly or over a relay. Unlike --verbose, which turns on the library's debug logging, this logs only these events, tagged [peer] and [conn].")
+	flagTunnelPort = serveFS.IntLong("tunnel-port", 0, "local UDP port for the tunnel's magicsock socket, so a fixed port can be port-forwarded for direct peer-to-peer connections; 0 lets the OS choose a random port")
 
 	recvFS := ff.NewFlagSet("recv").SetParent(serveFS)
 	flagRecvAcceptDirs := recvFS.BoolLong("accept-dirs", "accept directory trees (tailcat cp -r), keeping requested file names when available. The trade-off: senders can then make and stat directories and learn whether some names already exist in the drop box. The default flat mode reveals nothing about existing files, but accepts only single files, each saved under a server-chosen unique name.")
@@ -539,6 +541,10 @@ recursive write-only drop box:
 Serve a port and also print the address as a scannable QR code:
 
 	tailcat serve --qr 8080
+
+Fix the tunnel's local UDP port for NAT port forwarding:
+
+	tailcat serve --tunnel-port=41641 8080
 
 Serve with a saved key (see genkey) and restrict clients:
 
@@ -1442,7 +1448,15 @@ func server(logf logger.Logf, serveSpec string, execArgs []string) {
 	ci.Hybrid = *flagHybrid
 	connStr := ci.Addr()
 
-	s := &tailcat.Server{Key: priv, PresharedKey: psk, DisablePresharedKey: !usePSK, Hybrid: *flagHybrid, Logf: logf, Region: reg}
+	if *flagTunnelPort < 0 || *flagTunnelPort > 65535 {
+		log.Fatalf("invalid --tunnel-port %d: want 0-65535", *flagTunnelPort)
+	}
+
+	if *flagTunnelPort != 0 {
+		fmt.Fprintf(os.Stderr, "# Tunnel UDP port fixed at %d\n", *flagTunnelPort)
+	}
+
+	s := &tailcat.Server{Key: priv, PresharedKey: psk, DisablePresharedKey: !usePSK, Hybrid: *flagHybrid, Logf: logf, Region: reg, TunnelPort: uint16(*flagTunnelPort)}
 	sshServices := services.Contains("ssh") || services.Contains("no-auth-ssh") || services.Contains("files")
 	if sshServices && !tailcat.SupportsSSHServer() {
 		log.Fatalf("Tailscale SSH server not supported on %v", runtime.GOOS)

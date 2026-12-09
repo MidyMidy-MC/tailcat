@@ -39,6 +39,7 @@ type ServerConfig struct {
 	DERPMapURL     string               `json:"derp_map_url,omitempty"`
 	AllowedClients []string             `json:"allowed_clients,omitempty"`
 	UDPIdleTimeout float64              `json:"udp_idle_timeout,omitempty"`
+	TunnelPort     uint16               `json:"tunnel_port,omitempty"`
 }
 
 // ready records a successful first operation; DrainTCP is only valid afterwards.
@@ -257,7 +258,7 @@ func NewServer(config string) (Handle, error) {
 	if cfg.UDPIdleTimeout < 0 || cfg.UDPIdleTimeout >= float64(int64(^uint64(0)>>1))/float64(time.Second) {
 		return 0, fmt.Errorf("%w: invalid UDP idle timeout", ErrArgument)
 	}
-	s := &tailcat.Server{Key: k, PresharedKey: psk, Region: cfg.Region, RegionID: cfg.RegionID, DERPMapURL: cfg.DERPMapURL, Logf: logger.Discard, UDPIdleTimeout: time.Duration(cfg.UDPIdleTimeout * float64(time.Second))}
+	s := &tailcat.Server{Key: k, PresharedKey: psk, Region: cfg.Region, RegionID: cfg.RegionID, DERPMapURL: cfg.DERPMapURL, Logf: logger.Discard, UDPIdleTimeout: time.Duration(cfg.UDPIdleTimeout * float64(time.Second)), TunnelPort: cfg.TunnelPort}
 	srv := &server{server: s, gate: newGate()}
 	s.AllowClient = srv.allowClient
 	for _, text := range cfg.AllowedClients {

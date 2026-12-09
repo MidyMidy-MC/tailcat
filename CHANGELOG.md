@@ -1,5 +1,16 @@
 # tailcat changelog
 
+## Unreleased
+
+### New features
+
+- `tailcat serve --tunnel-port=<port>` fixes the tunnel's local UDP
+  port instead of letting the OS choose one, so the port can be
+  forwarded through a NAT for direct peer-to-peer connections. The Go
+  API exposes it as `Server.TunnelPort`, the C API as `tunnel_port` in
+  `tc_server_new`'s configuration, and Swift as
+  `ServerConfiguration.tunnelPort`.
+
 ## v0.8.0 (2026-11-22)
 
 ### Breaking Go API change
